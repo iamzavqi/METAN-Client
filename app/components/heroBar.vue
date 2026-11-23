@@ -26,19 +26,27 @@ const routes = [
     icon: "andrsrxn:money-check",
   },
   {
-    name: "Shartnoma",
-    path: "/contract",
-    icon: "andrsrxn:file-content",
+    name: "Bank",
+    path: "/bank",
+    icon: "andrsrxn:bank",
+  },
+  {
+    name: "Kategoriya",
+    path: "/category",
+    icon: "carbon:category",
   },
 ];
 
 const route = useRoute();
-const isActive = (path: string) => route.path === path;
+const isActive = (path: string) =>
+  path === "/"
+    ? route.path === "/"
+    : route.path === path || route.path.startsWith(path + "/");
 
 const authStore = useAuthStore();
 const logout = () => {
-  authStore.logout()
-}
+  authStore.logout();
+};
 </script>
 
 <template>

@@ -7,7 +7,6 @@ definePageMeta({
 </script>
 
 <template>
-  <div class="space-y-10">kassa</div>
-  <KassaModalWalletCreate />
+  <KassaModalWalletCreate class="mb-5"/>
   <KassaTableWallets />
 </template>

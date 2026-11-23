@@ -28,9 +28,15 @@ const routes = [
     roles: ["director", "ceo", "moliyachi",],
   },
   {
-    name: "Shartnoma",
-    path: "/contract",
-    icon: "andrsrxn:file-content",
+    name: "Bank",
+    path: "/bank",
+    icon: "andrsrxn:bank",
+    roles: ["director", "ceo", "moliyachi",],
+  },
+  {
+    name: "Kategoriya",
+    path: "/category",
+    icon: "carbon:category",
     roles: ["director", "ceo", "moliyachi",],
   },
  /*  {

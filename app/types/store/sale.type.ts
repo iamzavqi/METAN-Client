@@ -27,3 +27,20 @@ export type Sale = {
 };
 
 export type SaleStatus = "pending" | "approved" | "rejected";
+
+export type FirmPayload = {
+  firmName: string;
+  inn: string;
+  phone: string;
+};
+
+export type Firm = {
+  _id: string;
+  companyId: Company;
+  userId: User;
+  firmName: string;
+  inn: string;
+  phone: string;
+  balance: number;
+  createdAt: string;
+};
