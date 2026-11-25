@@ -353,7 +353,9 @@ onMounted(async () => {
               <!-- Holat -->
               <td class="px-4 py-3.5">
                 <UButton
-                  v-if="s.status === 'pending' && authStore.hasRole('moliyachi')"
+                  v-if="
+                    s.status === 'pending' && authStore.hasRole('moliyachi')
+                  "
                   label="Kutilmoqda"
                   color="warning"
                   variant="subtle"
@@ -388,11 +390,6 @@ onMounted(async () => {
     </template>
 
     <!-- Tekshirish modali -->
-    <SaleReviewModal
-      v-model:open="reviewOpen"
-      :sale="selectedSale"
-      @approve="(id) => console.log('tasdiqlash:', id)"
-      @reject="(id) => console.log('rad etish:', id)"
-    />
+    <SaleReviewModal v-model:open="reviewOpen" :sale="selectedSale" />
   </div>
 </template>

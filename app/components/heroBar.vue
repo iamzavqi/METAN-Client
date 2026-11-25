@@ -26,11 +26,6 @@ const routes = [
     icon: "andrsrxn:money-check",
   },
   {
-    name: "Bank",
-    path: "/bank",
-    icon: "andrsrxn:bank",
-  },
-  {
     name: "Kategoriya",
     path: "/category",
     icon: "carbon:category",

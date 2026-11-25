@@ -1,9 +1,22 @@
 <script lang="ts" setup>
 import { formatDate, formatMoney, formatNumber } from "~/utils/format";
+import { useSaleStore } from "~/stores/sale/sale";
 
 const open = defineModel<boolean>("open", { default: false });
 const props = defineProps<{ sale: any | null }>();
-const emit = defineEmits<{ approve: [id: string]; reject: [id: string] }>();
+
+const saleStore = useSaleStore();
+
+// Qaysi tugma bosilgan: shu tugmada spinner aylanadi, ikkalasi ham bloklanadi
+const pending = ref<"approve" | "reject" | null>(null);
+
+const review = async (action: "approve" | "reject") => {
+  if (!props.sale || pending.value) return;
+  pending.value = action;
+  const ok = await saleStore.reviewSale(props.sale._id, action);
+  pending.value = null;
+  if (ok) open.value = false;
+};
 </script>
 
 <template>
@@ -11,6 +24,7 @@ const emit = defineEmits<{ approve: [id: string]; reject: [id: string] }>();
     v-model:open="open"
     title="Sotuv hisobotini tekshirish"
     :description="sale ? formatDate(sale.date) : ''"
+    :dismissible="!pending"
     :ui="{ footer: 'justify-end' }"
   >
     <template #body>
@@ -46,6 +60,29 @@ const emit = defineEmits<{ approve: [id: string]; reject: [id: string] }>();
             </span>
             <span class="font-medium tabular-nums">{{ formatMoney(sale.transfer) }}</span>
           </div>
+
+          <!-- Perechisleniya firmalar bo'yicha -->
+          <div v-if="sale.transferItems?.length" class="space-y-1.5 bg-elevated/30 px-4 py-3">
+            <div
+              v-for="(item, i) in sale.transferItems"
+              :key="i"
+              class="flex items-center justify-between gap-3 text-xs"
+            >
+              <div class="min-w-0">
+                <p class="truncate font-medium text-highlighted">
+                  {{ item.firmId?.firmName || "Firma topilmadi" }}
+                </p>
+                <p class="text-dimmed tabular-nums">
+                  {{ formatNumber(item.volume) }} kub
+                  <span v-if="item.firmId?.inn"> · INN {{ item.firmId.inn }}</span>
+                </p>
+              </div>
+              <span class="shrink-0 font-medium tabular-nums text-muted">
+                {{ formatMoney(item.amount) }}
+              </span>
+            </div>
+          </div>
+
           <div class="flex items-center justify-between px-4 py-2.5">
             <span class="text-muted">Farq</span>
             <span
@@ -77,19 +114,29 @@ const emit = defineEmits<{ approve: [id: string]; reject: [id: string] }>();
     </template>
 
     <template #footer="{ close }">
-      <UButton label="Yopish" color="neutral" variant="ghost" @click="close" />
+      <UButton
+        label="Yopish"
+        color="neutral"
+        variant="ghost"
+        :disabled="!!pending"
+        @click="close"
+      />
       <UButton
         label="Rad etish"
         color="error"
         variant="soft"
         icon="i-lucide-x"
-        @click="sale && emit('reject', sale._id)"
+        :loading="pending === 'reject'"
+        :disabled="!!pending"
+        @click="review('reject')"
       />
       <UButton
         label="Tasdiqlash"
         color="success"
         icon="i-lucide-check"
-        @click="sale && emit('approve', sale._id)"
+        :loading="pending === 'approve'"
+        :disabled="!!pending"
+        @click="review('approve')"
       />
     </template>
   </UModal>

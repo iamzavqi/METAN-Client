@@ -28,12 +28,6 @@ const routes = [
     roles: ["director", "ceo", "moliyachi",],
   },
   {
-    name: "Bank",
-    path: "/bank",
-    icon: "andrsrxn:bank",
-    roles: ["director", "ceo", "moliyachi",],
-  },
-  {
     name: "Kategoriya",
     path: "/category",
     icon: "carbon:category",
