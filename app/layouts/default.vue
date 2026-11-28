@@ -43,6 +43,6 @@ onMounted(() => {
       </div>
     </div>
 
-    <BottomNav />
+    <!-- <BottomNav /> -->
   </div>
 </template>

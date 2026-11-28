@@ -15,7 +15,7 @@ on("sale:created", (data)=> {
   saleStore.addSale(data)
 })
 
-on("sale:rejected", (data)=> {
+on("sale:updated", (data)=> {
   saleStore.updateSale(data)
 })
 

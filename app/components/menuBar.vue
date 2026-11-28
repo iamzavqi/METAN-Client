@@ -28,6 +28,12 @@ const routes = [
     roles: ["director", "ceo", "moliyachi",],
   },
   {
+    name: "Sklad",
+    path: "/sklad",
+    icon: "coolicons:house-garage-duotone",
+    roles: ["director", "ceo", "moliyachi",],
+  },
+  {
     name: "Kategoriya",
     path: "/category",
     icon: "carbon:category",
