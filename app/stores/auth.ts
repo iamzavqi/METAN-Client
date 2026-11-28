@@ -9,16 +9,17 @@ export const useAuthStore = defineStore("auth", {
     users: [] as User[],
     user: {} as User,
   }),
-  
+
   actions: {
     hasRole(...roles: string[]) {
       return roles.includes(this.user?.role);
     },
     logout() {
-      const { disconnect } = useSocket();
-      const token = useCookie("financeToken");
-      disconnect();
-      token.value = "";
+      useSocket().disconnect();
+      useCookie("financeToken").value = null;
+      this.user = {} as User;
+      this.users = [];
+      this.companies = [];
       return navigateTo("/auth");
     },
     async regisCompany(data: Company) {
@@ -32,7 +33,7 @@ export const useAuthStore = defineStore("auth", {
             Authorization: `Bearer ${token.value}`,
           },
         });
-
+        this.companies = [res.data, ...this.companies];
         toast.add({
           title: "Yaxshi",
           description: "Kompaniya qo'shildi",
@@ -49,6 +50,42 @@ export const useAuthStore = defineStore("auth", {
         });
       }
     },
+
+    async regisUser(data: {
+      fName: string;
+      lName: string;
+      phone: string;
+      userName: string;
+      password: string;
+      role: string;
+      companyId: string;
+    }) {
+      const url = useUrlStore().url;
+      const token = useCookie("financeToken");
+      const toast = useToast();
+      try {
+        const res = await axios.post(`${url}/auth/user/regis`, data, {
+          headers: { Authorization: `Bearer ${token.value}` },
+        });
+        this.users = [res.data, ...this.users];
+
+        toast.add({
+          title: "Saqlandi",
+          description: "Xodim qo'shildi",
+          icon: "ix:success-filled",
+        });
+        return true;
+      } catch (error: any) {
+        toast.add({
+          title: "Tekshiring",
+          description: error.response?.data?.message || "Xatolik yuz berdi",
+          color: "error",
+          icon: "clarity:error-solid",
+        });
+        return false;
+      }
+    },
+
     async login(data: { userName: string; password: string }) {
       const url = useUrlStore().url;
       const token = useCookie("financeToken");

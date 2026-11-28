@@ -1,9 +1,11 @@
 <script setup lang="ts">
 import { ref, watch, onMounted } from "vue";
 import { useRoute } from "vue-router";
+import { useTaskStore } from "~/stores/task/task";
+import { useAuthStore } from "~/stores/auth";
+import { lastRejection } from "~/utils/taskLabels";
 
-
-// Mobil menyuni boshqarish uchun o'zgaruvchi
+// ---------- Mobil menyu ----------
 const isMobileMenuOpen = ref(false);
 const route = useRoute();
 
@@ -15,7 +17,57 @@ watch(
   },
 );
 
-const { connect } = useSocket();
+// ---------- Socket ----------
+const taskStore = useTaskStore();
+const authStore = useAuthStore();
+const toast = useToast();
+const { connect, on } = useSocket();
+
+// Yangi vazifa: qaysi sahifada bo'lmasin, bildirishnoma chiqadi
+on("task:new", (task) => {
+  taskStore.upsertTask(task);
+  toast.add({
+    title: "Sizga yangi vazifa",
+    description: task.title,
+    icon: "i-lucide-list-checks",
+    color: "info",
+    actions: [
+      {
+        label: "Ko'rish",
+        onClick: () => {
+          navigateTo("/task");
+        },
+      },
+    ],
+  });
+});
+
+// Vazifa yangilandi: ro'yxat yangilanadi, rad etilgan bo'lsa biriktirilgan xodimga xabar
+on("task:updated", (task) => {
+  taskStore.upsertTask(task);
+
+  const rejection = lastRejection(task);
+  const isAssignee = task.assignees.some((a: any) => a.userId?._id === authStore.user?._id);
+  // Faqat hozirgina rad etilgan bo'lsa (eski rad etishlar uchun qayta xabar chiqmasin)
+  const isFresh = rejection && Date.now() - new Date(rejection.at).getTime() < 60_000;
+
+  if (rejection && isAssignee && isFresh) {
+    toast.add({
+      title: "Vazifa qaytarildi",
+      description: `${task.title}: ${rejection.comment}`,
+      icon: "i-lucide-undo-2",
+      color: "error",
+      actions: [
+        {
+          label: "Ko'rish",
+          onClick: () => {
+            navigateTo("/task");
+          },
+        },
+      ],
+    });
+  }
+});
 
 onMounted(() => {
   connect();

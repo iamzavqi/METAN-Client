@@ -1,7 +1,9 @@
 export type Company = {
+  _id: string;
   companyName: string;
   activated: boolean;
   phone: string;
+  createdAt: string;
 }
 
 export type User = {
@@ -10,7 +12,9 @@ export type User = {
   lName: string;
   phone: string;
   role: string;
-  lastSeen: Date,
+  userName: string,
+  online: boolean,
+  lastSeen: string,
   activated: boolean;
   companyId: string;
 }

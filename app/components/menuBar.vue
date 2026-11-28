@@ -16,30 +16,47 @@ const routes = [
     icon: "si:dashboard-fill",
   },
   {
+    name: "Vazifalar",
+    path: "/task",
+    icon: "i-lucide-list-checks",
+  },
+  {
     name: "Sotuv",
     path: "/sale",
     icon: "reicon:ticket-sale-filled",
-    roles: ["director", "ceo", "moliyachi", "kassir",],
+    roles: ["director", "ceo", "moliyachi", "kassir"],
   },
   {
     name: "Kassa",
     path: "/kassa",
     icon: "andrsrxn:money-check",
-    roles: ["director", "ceo", "moliyachi",],
+    roles: ["director", "ceo", "moliyachi"],
   },
   {
     name: "Sklad",
     path: "/sklad",
     icon: "coolicons:house-garage-duotone",
-    roles: ["director", "ceo", "moliyachi",],
+    roles: ["director", "ceo", "moliyachi"],
   },
   {
     name: "Kategoriya",
     path: "/category",
     icon: "carbon:category",
-    roles: ["director", "ceo", "moliyachi",],
+    roles: ["director", "ceo", "moliyachi"],
   },
- /*  {
+  {
+    name: "Xodimlar",
+    path: "/company/user",
+    icon: "i-lucide-users",
+    roles: ["admin", "director", "ceo"],
+  },
+  {
+    name: "Kompaniyalar",
+    path: "/company/company",
+    icon: "i-lucide-building",
+    roles: ["admin"],
+  },
+  /*  {
     name: "Hamyon",
     path: "/menu/wallet",
     icon: "solar:wallet-bold",
