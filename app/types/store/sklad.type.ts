@@ -1,4 +1,3 @@
-
 /* Category */
 export type SkladCategory = {
   _id: string;
@@ -15,7 +14,6 @@ export type SkladCategoryPayload = {
 };
 export type SkladUnit = "dona" | "litr" | "kg" | "kub" | "metr";
 export type SkladProductType = "material" | "inventory";
-
 
 /* Product */
 export type SkladProduct = {
@@ -37,7 +35,13 @@ export type SkladProductPayload = {
 };
 
 /* House */
-type UserShort = { _id: string; fName: string; lName: string; phone?: string; role?: string };
+type UserShort = {
+  _id: string;
+  fName: string;
+  lName: string;
+  phone?: string;
+  role?: string;
+};
 export type SkladHouse = {
   _id: string;
   name: string;
@@ -55,7 +59,12 @@ export type SkladHousePayload = {
 };
 export type SkladStock = {
   _id: string;
-  productId: { _id: string; name: string; unit: SkladUnit; type: SkladProductType } | null;
+  productId: {
+    _id: string;
+    name: string;
+    unit: SkladUnit;
+    type: SkladProductType;
+  } | null;
   skladHouseId: string;
   amount: number;
   totalSum: number;
@@ -66,9 +75,14 @@ export type SkladResponsiblePayload = {
   comment?: string;
 };
 
-
 /* Transaction */
-export type SkladTransactionType = "in" | "out" | "issue" | "return" | "writeoff" | "reversal";
+export type SkladTransactionType =
+  | "in"
+  | "out"
+  | "issue"
+  | "return"
+  | "writeoff"
+  | "reversal";
 export type SkladCreateType = Exclude<SkladTransactionType, "reversal">;
 
 export type SkladTransaction = {
@@ -79,12 +93,17 @@ export type SkladTransaction = {
   price: number;
   totalSum: number;
 
-  skladProductId: { _id: string; name: string; unit: SkladUnit; type: SkladProductType } | null;
+  skladProductId: {
+    _id: string;
+    name: string;
+    unit: SkladUnit;
+    type: SkladProductType;
+  } | null;
   skladHouseId: { _id: string; name: string } | null;
   firmId: { _id: string; firmName: string; inn?: string } | null;
   paidSum: number;
-  categoryID: { _id: string; categoryName: string } | null;
-  subCategoryID: { _id: string; name: string } | null;
+  categoryId: { _id: string; categoryName: string } | null;
+  subCategoryId: { _id: string; name: string } | null;
   employeeId: UserShort | null;
 
   reversalOf: string | null;
@@ -105,12 +124,11 @@ export type SkladTransactionPayload = {
   amount: number;
   price?: number; // kirimda
   firmId?: string; // kirimda
-  categoryID?: string; // chiqim va hisobdan chiqarishda
-  subCategoryID?: string;
+  categoryId?: string; // chiqim va hisobdan chiqarishda
+  subCategoryId?: string;
   employeeId?: string; // chiqim (ixtiyoriy), berish, qaytarish, hisobdan chiqarish (ixtiyoriy)
   comment?: string;
 };
-
 
 /* Holding */
 export type SkladHolding = {

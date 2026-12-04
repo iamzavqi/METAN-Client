@@ -9,7 +9,9 @@ const transactionStore = useSkladTransactionStore();
 const houseStore = useSkladHouseStore();
 const authStore = useAuthStore();
 
-const canReverse = computed(() => authStore.hasRole("admin", "director", "moliyachi", "bugalter"));
+const canReverse = computed(() =>
+  authStore.hasRole("admin", "director", "moliyachi", "bugalter"),
+);
 
 // ---------- Filtrlar ----------
 const typeFilter = ref("all");
@@ -17,10 +19,12 @@ const houseFilter = ref("all");
 
 const typeOptions = [
   { label: "Barcha harakatlar", value: "all" },
-  ...(Object.keys(skladTypeMeta) as (keyof typeof skladTypeMeta)[]).map((t) => ({
-    label: skladTypeMeta[t].label,
-    value: t,
-  })),
+  ...(Object.keys(skladTypeMeta) as (keyof typeof skladTypeMeta)[]).map(
+    (t) => ({
+      label: skladTypeMeta[t].label,
+      value: t,
+    }),
+  ),
 ];
 
 const houseOptions = computed(() => [
@@ -42,7 +46,10 @@ const load = async () => {
 };
 
 onMounted(async () => {
-  await Promise.all([load(), houseStore.houses.length ? null : houseStore.getHouses()]);
+  await Promise.all([
+    load(),
+    houseStore.houses.length ? null : houseStore.getHouses(),
+  ]);
 });
 watch([typeFilter, houseFilter], load);
 
@@ -57,7 +64,8 @@ const openReverse = (t: SkladTransaction) => {
 // Kimga yoki kimdan: turga qarab
 const detail = (t: SkladTransaction) => {
   if (t.firmId) return t.firmId.firmName;
-  if (t.employeeId) return `${t.employeeId.fName} ${t.employeeId.lName?.[0] ?? ""}.`;
+  if (t.employeeId)
+    return `${t.employeeId.fName} ${t.employeeId.lName?.[0] ?? ""}.`;
   return "";
 };
 
@@ -69,8 +77,16 @@ const typeOf = (t: SkladTransaction) => t.type;
   <div class="space-y-4">
     <!-- Filtrlar -->
     <div class="flex flex-wrap items-center gap-3">
-      <USelect v-model="typeFilter" :items="typeOptions" class="w-full sm:w-52" />
-      <USelect v-model="houseFilter" :items="houseOptions" class="w-full sm:w-52" />
+      <USelect
+        v-model="typeFilter"
+        :items="typeOptions"
+        class="w-full sm:w-52"
+      />
+      <USelect
+        v-model="houseFilter"
+        :items="houseOptions"
+        class="w-full sm:w-52"
+      />
       <p v-if="!loading" class="ml-auto text-sm text-muted">
         {{ transactionStore.transactions.length }} ta harakat
       </p>
@@ -86,11 +102,15 @@ const typeOf = (t: SkladTransaction) => t.type;
       v-else-if="!transactionStore.transactions.length"
       class="flex flex-col items-center justify-center rounded-2xl border border-dashed border-default py-16 text-center"
     >
-      <div class="flex size-12 items-center justify-center rounded-xl bg-elevated">
+      <div
+        class="flex size-12 items-center justify-center rounded-xl bg-elevated"
+      >
         <UIcon name="i-lucide-arrow-left-right" class="size-6 text-dimmed" />
       </div>
       <p class="mt-4 font-medium text-highlighted">Harakat yo'q</p>
-      <p class="mt-1 text-sm text-muted">Mahsulot kirim qilinganda shu yerda ko'rinadi</p>
+      <p class="mt-1 text-sm text-muted">
+        Mahsulot kirim qilinganda shu yerda ko'rinadi
+      </p>
     </div>
 
     <!-- Jadval -->
@@ -136,15 +156,23 @@ const typeOf = (t: SkladTransaction) => t.type;
                 :icon="skladTypeMeta[typeOf(t)].icon"
                 variant="subtle"
               />
-              <p v-if="t.type === 'reversal' && t.reversedType" class="mt-1 text-[11px] text-muted">
+              <p
+                v-if="t.type === 'reversal' && t.reversedType"
+                class="mt-1 text-[11px] text-muted"
+              >
                 {{ skladTypeMeta[t.reversedType].label }} bekor qilindi
               </p>
-              <p v-if="t.reversedBy" class="mt-1 text-[11px] text-error">Bekor qilingan</p>
+              <p v-if="t.reversedBy" class="mt-1 text-[11px] text-error">
+                Bekor qilingan
+              </p>
             </td>
 
             <!-- Mahsulot -->
             <td class="px-4 py-3.5">
-              <p class="font-medium text-highlighted" :class="{ 'line-through': t.reversedBy }">
+              <p
+                class="font-medium text-highlighted"
+                :class="{ 'line-through': t.reversedBy }"
+              >
                 {{ t.skladProductId?.name || "—" }}
               </p>
               <p class="text-xs text-muted">{{ t.skladHouseId?.name }}</p>
@@ -152,27 +180,53 @@ const typeOf = (t: SkladTransaction) => t.type;
 
             <!-- Miqdor -->
             <td class="whitespace-nowrap px-4 py-3.5 text-right tabular-nums">
-              <span class="font-semibold text-highlighted">{{ formatNumber(t.amount) }}</span>
-              <span class="ml-1 text-xs text-muted">{{ t.skladProductId?.unit }}</span>
+              <span class="font-semibold text-highlighted">{{
+                formatNumber(t.amount)
+              }}</span>
+              <span class="ml-1 text-xs text-muted">{{
+                t.skladProductId?.unit
+              }}</span>
             </td>
 
             <!-- Summa -->
             <td class="whitespace-nowrap px-4 py-3.5 text-right tabular-nums">
-              <p class="font-semibold text-highlighted">{{ formatMoney(t.totalSum) }}</p>
-              <p class="text-xs text-muted">{{ formatMoney(t.price) }} / {{ t.skladProductId?.unit }}</p>
+              <p class="font-semibold text-highlighted">
+                {{ formatMoney(t.totalSum) }}
+              </p>
+              <p class="text-xs text-muted">
+                {{ formatMoney(t.price) }} / {{ t.skladProductId?.unit }}
+              </p>
             </td>
 
             <!-- Tafsilot -->
             <td class="max-w-64 px-4 py-3.5">
-              <p v-if="detail(t)" class="truncate text-sm capitalize text-default">{{ detail(t) }}</p>
-              <p v-if="t.categoryID" class="truncate text-xs text-muted capitalize">
-                {{ t.categoryID.categoryName }}
-                <span v-if="t.subCategoryID"> · {{ t.subCategoryID.name }}</span>
+              <p
+                v-if="detail(t)"
+                class="truncate text-sm capitalize text-default"
+              >
+                {{ detail(t) }}
               </p>
-              <p v-if="t.reason" class="truncate text-xs text-muted" :title="t.reason">
+              <p
+                v-if="t.categoryId"
+                class="truncate text-xs text-muted capitalize"
+              >
+                {{ t.categoryId.categoryName }}
+                <span v-if="t.subCategoryId">
+                  · {{ t.subCategoryId.name }}</span
+                >
+              </p>
+              <p
+                v-if="t.reason"
+                class="truncate text-xs text-muted"
+                :title="t.reason"
+              >
                 Sabab: {{ t.reason }}
               </p>
-              <p v-else-if="t.comment" class="truncate text-xs text-dimmed" :title="t.comment">
+              <p
+                v-else-if="t.comment"
+                class="truncate text-xs text-dimmed"
+                :title="t.comment"
+              >
                 {{ t.comment }}
               </p>
             </td>
@@ -194,6 +248,9 @@ const typeOf = (t: SkladTransaction) => t.type;
       </table>
     </div>
 
-    <SkladModalTransactionReverse v-model:open="reverseOpen" :transaction="selected" />
+    <SkladModalTransactionReverse
+      v-model:open="reverseOpen"
+      :transaction="selected"
+    />
   </div>
 </template>

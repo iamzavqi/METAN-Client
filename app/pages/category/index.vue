@@ -3,7 +3,7 @@ useHead({
   title: "kategoriya",
 });
 definePageMeta({
-	middleware: ["check-user", "check-role"],
+  middleware: ["check-user", "check-role"],
 });
 
 import { watch, onMounted } from "vue";
@@ -21,7 +21,7 @@ const state = reactive<CategoryForm>({
   categoryName: "",
   status: 0,
   type: 2,
-  categoryID: "",
+  categoryId: "",
 });
 const status = ref<SelectMenuItem[]>([
   {
@@ -62,7 +62,7 @@ watch(
   () => state.status,
   (newValue) => {
     if (newValue === 0) {
-      state.categoryID = "";
+      state.categoryId = "";
     }
   },
 );
@@ -72,7 +72,7 @@ const handleClose = () => {
   state.categoryName = "";
   state.status = 0;
   state.type = 2;
-  state.categoryID = "";
+  state.categoryId = "";
 };
 const addCategory = () => {
   if (state.categoryName) {
@@ -101,7 +101,7 @@ onMounted(async () => {
         @update:open="handleClose"
         :open="toggle.isOpen"
       >
-        <UButton label="qo'shish" @click="toggle.isOpen = true;" />
+        <UButton label="qo'shish" @click="toggle.isOpen = true" />
 
         <template #body>
           <form @submit.prevent="">

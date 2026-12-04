@@ -35,10 +35,22 @@ const tz = getLocalTimeZone();
 const maxDate = today(tz);
 const date = shallowRef<CalendarDate>(today(tz));
 const months = [
-  "yanvar", "fevral", "mart", "aprel", "may", "iyun",
-  "iyul", "avgust", "sentabr", "oktabr", "noyabr", "dekabr",
+  "yanvar",
+  "fevral",
+  "mart",
+  "aprel",
+  "may",
+  "iyun",
+  "iyul",
+  "avgust",
+  "sentabr",
+  "oktabr",
+  "noyabr",
+  "dekabr",
 ];
-const dateLabel = computed(() => `${date.value.day}-${months[date.value.month - 1]}, ${date.value.year}`);
+const dateLabel = computed(
+  () => `${date.value.day}-${months[date.value.month - 1]}, ${date.value.year}`,
+);
 
 // ---------- Forma ----------
 const form = reactive({
@@ -48,8 +60,8 @@ const form = reactive({
   amount: null as number | null,
   price: null as number | null,
   firmId: undefined as string | undefined,
-  categoryID: undefined as string | undefined,
-  subCategoryID: undefined as string | undefined,
+  categoryId: undefined as string | undefined,
+  subCategoryId: undefined as string | undefined,
   employeeId: undefined as string | undefined,
   comment: "",
 });
@@ -71,14 +83,17 @@ const employeeLabel = computed(() => {
 });
 
 // ---------- Ro'yxatlar ----------
-const houseItems = computed(() => houseStore.houses.map((h) => ({ label: h.name, value: h._id })));
+const houseItems = computed(() =>
+  houseStore.houses.map((h) => ({ label: h.name, value: h._id })),
+);
 
 // Chiqimda faqat material, berish/qaytarish/hisobdan chiqarishda faqat inventar
 const productItems = computed(() =>
   productStore.products
     .filter((p) => {
       if (form.type === "out") return p.type === "material";
-      if (["issue", "return", "writeoff"].includes(form.type)) return p.type === "inventory";
+      if (["issue", "return", "writeoff"].includes(form.type))
+        return p.type === "inventory";
       return true;
     })
     .map((p) => ({ label: p.name, value: p._id, description: p.unit })),
@@ -89,46 +104,63 @@ const selectedProduct = computed(() =>
 );
 
 const firmItems = computed(() =>
-  firmStore.firms.map((f: any) => ({ label: f.firmName, value: f._id, description: f.inn || undefined })),
+  firmStore.firms.map((f: any) => ({
+    label: f.firmName,
+    value: f._id,
+    description: f.inn || undefined,
+  })),
 );
 
 const categoryItems = computed(() =>
-  categoryStore.categories.map((c: any) => ({ label: c.categoryName, value: c._id })),
+  categoryStore.categories.map((c: any) => ({
+    label: c.categoryName,
+    value: c._id,
+  })),
 );
 const selectedCategory = computed(() =>
-  categoryStore.categories.find((c: any) => c._id === form.categoryID),
+  categoryStore.categories.find((c: any) => c._id === form.categoryId),
 );
 const needsSub = computed(() => selectedCategory.value?.status === 1);
 const subCategoryItems = computed(() =>
-  (selectedCategory.value?.subCategories || []).map((s: any) => ({ label: s.name, value: s._id })),
+  (selectedCategory.value?.subCategories || []).map((s: any) => ({
+    label: s.name,
+    value: s._id,
+  })),
 );
 
 const userItems = computed(() =>
-  authStore.users.map((u: any) => ({ label: `${u.fName} ${u.lName}`, value: u._id, description: u.role })),
+  authStore.users.map((u: any) => ({
+    label: `${u.fName} ${u.lName}`,
+    value: u._id,
+    description: u.role,
+  })),
 );
 
 // Kirimda jami summa (faqat ko'rsatish uchun, server o'zi hisoblaydi)
-const totalSum = computed(() => Math.round((form.amount || 0) * (form.price || 0)));
+const totalSum = computed(() =>
+  Math.round((form.amount || 0) * (form.price || 0)),
+);
 
 // Tur almashsa, unga mos kelmaydigan qiymatlarni tozalaymiz
 watch(
   () => form.type,
   () => {
-    if (!productItems.value.some((p) => p.value === form.skladProductId)) form.skladProductId = undefined;
+    if (!productItems.value.some((p) => p.value === form.skladProductId))
+      form.skladProductId = undefined;
     if (!needs.value.firm) form.firmId = undefined;
     if (!needs.value.price) form.price = null;
     if (!needs.value.category) {
-      form.categoryID = undefined;
-      form.subCategoryID = undefined;
+      form.categoryId = undefined;
+      form.subCategoryId = undefined;
     }
     if (!needs.value.employee) form.employeeId = undefined;
   },
 );
 
 watch(
-  () => form.categoryID,
+  () => form.categoryId,
   () => {
-    form.subCategoryID = undefined;
+    form.subCategoryId = undefined;
   },
 );
 
@@ -139,12 +171,13 @@ watch(open, async (v) => {
   if (!productStore.products.length) tasks.push(productStore.getProducts());
   if (!houseStore.houses.length) tasks.push(houseStore.getHouses());
   if (!firmStore.firms.length) tasks.push(firmStore.getFirms());
-  if (!categoryStore.categories.length) tasks.push(categoryStore.getAllCategories());
+  if (!categoryStore.categories.length)
+    tasks.push(categoryStore.getAllCategories());
   if (!authStore.users.length) tasks.push(authStore.allUsers().catch(() => {}));
   await Promise.all(tasks);
 
   // Bitta ombor bo'lsa, o'zi tanlansin
-    if (!form.skladHouseId && houseItems.value.length === 1) {
+  if (!form.skladHouseId && houseItems.value.length === 1) {
     form.skladHouseId = houseItems.value[0]?.value;
   }
 });
@@ -157,31 +190,43 @@ const resetForm = () => {
     amount: null,
     price: null,
     firmId: undefined,
-    categoryID: undefined,
-    subCategoryID: undefined,
+    categoryId: undefined,
+    subCategoryId: undefined,
     employeeId: undefined,
     comment: "",
   });
 };
 
 const showError = (description: string) =>
-  toast.add({ title: "Ma'lumot to'liq emas", description, color: "error", icon: "clarity:error-solid" });
+  toast.add({
+    title: "Ma'lumot to'liq emas",
+    description,
+    color: "error",
+    icon: "clarity:error-solid",
+  });
 
 const submit = async () => {
   // 1. Umumiy maydonlar
   if (!form.skladHouseId) return showError("Omborni tanlang");
   if (!form.skladProductId) return showError("Mahsulotni tanlang");
   if (!form.amount || form.amount <= 0) return showError("Miqdorni kiriting");
-  if (selectedProduct.value?.unit === "dona" && !Number.isInteger(form.amount)) {
+  if (
+    selectedProduct.value?.unit === "dona" &&
+    !Number.isInteger(form.amount)
+  ) {
     return showError("Dona butun son bo'lishi kerak");
   }
 
   // 2. Turga qarab
-  if (needs.value.price && (!form.price || form.price <= 0)) return showError("Narxni kiriting");
+  if (needs.value.price && (!form.price || form.price <= 0))
+    return showError("Narxni kiriting");
   if (needs.value.firm && !form.firmId) return showError("Firmani tanlang");
-  if (needs.value.category && !form.categoryID) return showError("Kategoriyani tanlang");
-  if (needs.value.category && needsSub.value && !form.subCategoryID) return showError("Subkategoriyani tanlang");
-  if (needs.value.employeeRequired && !form.employeeId) return showError("Xodimni tanlang");
+  if (needs.value.category && !form.categoryId)
+    return showError("Kategoriyani tanlang");
+  if (needs.value.category && needsSub.value && !form.subCategoryId)
+    return showError("Subkategoriyani tanlang");
+  if (needs.value.employeeRequired && !form.employeeId)
+    return showError("Xodimni tanlang");
 
   // 3. Backendga ketadigan ma'lumot: faqat shu turga kerakli maydonlar
   const payload = {
@@ -192,8 +237,9 @@ const submit = async () => {
     amount: form.amount,
     price: needs.value.price ? form.price! : undefined,
     firmId: needs.value.firm ? form.firmId : undefined,
-    categoryID: needs.value.category ? form.categoryID : undefined,
-    subCategoryID: needs.value.category && needsSub.value ? form.subCategoryID : undefined,
+    categoryId: needs.value.category ? form.categoryId : undefined,
+    subCategoryId:
+      needs.value.category && needsSub.value ? form.subCategoryId : undefined,
     employeeId: needs.value.employee ? form.employeeId : undefined,
     comment: form.comment.trim() || undefined,
   };
@@ -220,7 +266,11 @@ const submit = async () => {
     <UButton label="Harakat qo'shish" icon="i-lucide-plus" />
 
     <template #body>
-      <form id="sklad-transaction-form" class="space-y-4" @submit.prevent="submit">
+      <form
+        id="sklad-transaction-form"
+        class="space-y-4"
+        @submit.prevent="submit"
+      >
         <!-- Harakat turi -->
         <UFormField label="Harakat turi" required>
           <div class="grid grid-cols-2 gap-2 sm:grid-cols-3">
@@ -236,11 +286,15 @@ const submit = async () => {
               "
               @click="form.type = t.value"
             >
-              <span class="flex items-center gap-1.5 text-sm font-semibold text-highlighted">
+              <span
+                class="flex items-center gap-1.5 text-sm font-semibold text-highlighted"
+              >
                 <UIcon :name="skladTypeMeta[t.value].icon" class="size-4" />
                 {{ skladTypeMeta[t.value].label }}
               </span>
-              <span class="text-[11px] leading-snug text-muted">{{ t.hint }}</span>
+              <span class="text-[11px] leading-snug text-muted">{{
+                t.hint
+              }}</span>
             </button>
           </div>
         </UFormField>
@@ -286,12 +340,17 @@ const submit = async () => {
               v-model="form.skladProductId"
               :items="productItems"
               value-key="value"
-              :placeholder="productItems.length ? 'Tanlang' : 'Mos mahsulot yo\'q'"
+              :placeholder="
+                productItems.length ? 'Tanlang' : 'Mos mahsulot yo\'q'
+              "
               class="w-full"
             />
           </UFormField>
 
-          <UFormField :label="`Miqdor${selectedProduct ? ` (${selectedProduct.unit})` : ''}`" required>
+          <UFormField
+            :label="`Miqdor${selectedProduct ? ` (${selectedProduct.unit})` : ''}`"
+            required
+          >
             <UInput
               v-model.number="form.amount"
               type="number"
@@ -334,18 +393,25 @@ const submit = async () => {
             <span class="text-muted">
               Jami summa
               <span v-if="form.amount" class="text-dimmed">
-                ({{ formatNumber(form.amount) }} × {{ formatNumber(form.price || 0) }})
+                ({{ formatNumber(form.amount) }} ×
+                {{ formatNumber(form.price || 0) }})
               </span>
             </span>
-            <span class="font-semibold text-highlighted tabular-nums">{{ formatMoney(totalSum) }}</span>
+            <span class="font-semibold text-highlighted tabular-nums">{{
+              formatMoney(totalSum)
+            }}</span>
           </div>
         </template>
 
         <!-- Chiqim va hisobdan chiqarish: kategoriya -->
-        <div v-if="needs.category" class="grid gap-3" :class="needsSub ? 'grid-cols-2' : 'grid-cols-1'">
+        <div
+          v-if="needs.category"
+          class="grid gap-3"
+          :class="needsSub ? 'grid-cols-2' : 'grid-cols-1'"
+        >
           <UFormField label="Xarajat kategoriyasi" required>
             <USelect
-              v-model="form.categoryID"
+              v-model="form.categoryId"
               :items="categoryItems"
               placeholder="Tanlang"
               class="w-full"
@@ -354,9 +420,11 @@ const submit = async () => {
 
           <UFormField v-if="needsSub" label="Subkategoriya" required>
             <USelect
-              v-model="form.subCategoryID"
+              v-model="form.subCategoryId"
               :items="subCategoryItems"
-              :placeholder="subCategoryItems.length ? 'Tanlang' : 'Subkategoriya yo\'q'"
+              :placeholder="
+                subCategoryItems.length ? 'Tanlang' : 'Subkategoriya yo\'q'
+              "
               :disabled="!subCategoryItems.length"
               class="w-full"
             />
@@ -370,7 +438,9 @@ const submit = async () => {
           :required="needs.employeeRequired"
           :hint="needs.employeeRequired ? undefined : 'Ixtiyoriy'"
           :description="
-            form.type === 'writeoff' ? 'Bo\'sh qoldirilsa, ombordan hisobdan chiqariladi' : undefined
+            form.type === 'writeoff'
+              ? 'Bo\'sh qoldirilsa, ombordan hisobdan chiqariladi'
+              : undefined
           "
         >
           <div class="flex gap-2">

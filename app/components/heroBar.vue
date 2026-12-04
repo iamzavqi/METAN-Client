@@ -26,6 +26,11 @@ const routes = [
     icon: "andrsrxn:money-check",
   },
   {
+    name: "Tranzaksiyalar",
+    path: "/transaction",
+    icon: "grommet-icons:transaction",
+  },
+  {
     name: "Kategoriya",
     path: "/category",
     icon: "carbon:category",

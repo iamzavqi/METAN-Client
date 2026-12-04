@@ -91,11 +91,11 @@ export const useAuthStore = defineStore("auth", {
       const token = useCookie("financeToken");
       const toast = useToast();
       try {
-        // Backend API'ga POST so'rov yuborish
         const res = await axios.post(`${url}/auth/user/login`, data);
 
         token.value = res.data.accessToken;
         navigateTo("/");
+        return true;
       } catch (error: any) {
         const errorMessage =
           error.response.data?.message || "Xatolik yuz berdi";

@@ -4,7 +4,7 @@ export type Company = {
   activated: boolean;
   phone: string;
   createdAt: string;
-}
+};
 
 export type User = {
   _id: string;
@@ -12,18 +12,18 @@ export type User = {
   lName: string;
   phone: string;
   role: string;
-  userName: string,
-  online: boolean,
-  lastSeen: string,
+  userName: string;
+  online: boolean;
+  lastSeen: string;
   activated: boolean;
   companyId: string;
-}
+};
 
 export interface CategoryForm {
   categoryName: string;
   status: number;
   type: number;
-  categoryID: string;
+  categoryId: string;
 }
 export interface SubCategoryForm {
   name: string;
@@ -47,5 +47,3 @@ export interface SubCategory {
   userId: User;
   createdAt: string;
 }
-
-

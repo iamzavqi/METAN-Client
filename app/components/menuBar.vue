@@ -39,6 +39,12 @@ const routes = [
     roles: ["director", "ceo", "moliyachi"],
   },
   {
+    name: "Tranzaksiyalar",
+    path: "/transaction",
+    icon: "grommet-icons:transaction",
+    roles: ["moliyachi", "director", "ceo"],
+  },
+  {
     name: "Kategoriya",
     path: "/category",
     icon: "carbon:category",
@@ -172,7 +178,7 @@ const authStore = useAuthStore();
       <div
         class="flex items-center justify-between gap-2 rounded-xl border border-default bg-elevated/50 p-2.5 transition-colors hover:bg-elevated cursor-pointer group"
       >
-        <div class="flex min-w-0 items-center gap-3">
+        <div class="flex min-w-0 items-center gap-3" v-if="authStore.user._id">
           <!-- Avatar (ism bosh harfi) -->
           <div
             class="flex size-9 shrink-0 items-center justify-center rounded-lg bg-primary/10 text-sm font-semibold uppercase text-primary"
