@@ -35,6 +35,11 @@ const routes = [
     path: "/category",
     icon: "carbon:category",
   },
+   {
+    name: "Users",
+    path: "/company/user",
+    icon: "i-lucide-users",
+  },
 ];
 
 const route = useRoute();

@@ -51,7 +51,7 @@ const routes = [
     roles: ["director", "ceo", "moliyachi"],
   },
   {
-    name: "Xodimlar",
+    name: "Users",
     path: "/company/user",
     icon: "i-lucide-users",
     roles: ["admin", "director", "ceo"],
